@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda Estudio</title>
+  <script src="https://microsoft.com" type="text/javascript"></script>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 12px; background: #f8f9fa; color: #323130; }
+    h3 { margin: 0 0 10px 0; color: #0078d4; font-size: 16px; }
+    input[type="text"] {
+      width: 100%; box-sizing: border-box; padding: 8px 10px;
+      border: 1px solid #8a8886; border-radius: 4px; font-size: 14px; margin-bottom: 12px;
+    }
+    input[type="text"]:focus { outline: none; border-color: #0078d4; border-width: 2px; }
+    .card {
+      background: #fff; border: 1px solid #edebe9; border-radius: 4px;
+      padding: 10px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .name { font-weight: 600; font-size: 14px; color: #201f1e; }
+    .company { font-size: 12px; color: #0078d4; font-weight: 600; margin-top: 2px; }
+    .detail { font-size: 12px; color: #605e5c; margin-top: 2px; }
+    .actions { margin-top: 8px; display: flex; gap: 6px; }
+    button {
+      background: #0078d4; color: white; border: none; padding: 5px 10px;
+      border-radius: 3px; cursor: pointer; font-size: 12px; font-weight: 600;
+    }
+    button.cc { background: #eff6fc; color: #0078d4; border: 1px solid #0078d4; }
+    button:hover { opacity: 0.9; }
+    .empty { font-size: 13px; color: #605e5c; text-align: center; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h3>Agenda Suárez Menéndez</h3>
+  <input type="text" id="buscador" placeholder="Buscar por empresa, 141, nombre, tel..." autofocus />
+  <div id="resultados"></div>
+
+  <script>
+    const contactos = [
+      { nombre: "Contacto Abans", compania: "141 - ABANS S. R. L.", email: "info@abans.com.ar", tel: "11-4321-5678", direccion: "Av. Corrientes 1234" },
+      { nombre: "Prueba Estudio", compania: "205 - Empresa Demo", email: "demo@suarez-menendez.com", tel: "11-5555-9999", direccion: "Buenos Aires" }
+    ];
+
+    Office.onReady(() => {
+      const input = document.getElementById("buscador");
+      renderizar(contactos);
+
+      input.addEventListener("input", () => {
+        const texto = input.value.toLowerCase().trim();
+        const filtrados = contactos.filter(c =>
+          Object.values(c).some(valor => String(valor).toLowerCase().includes(texto))
+        );
+        renderizar(filtrados);
+      });
+    });
+
+    function renderizar(lista) {
+      const contenedor = document.getElementById("resultados");
+      if (lista.length === 0) {
+        contenedor.innerHTML = '<div class="empty">No se encontraron contactos.</div>';
+        return;
+      }
+      contenedor.innerHTML = lista.map(c => `
+        <div class="card">
+          <div class="name">${c.nombre}</div>
+          <div class="company">${c.compania}</div>
+          <div class="detail">✉️ ${c.email}</div>
+          <div class="detail">📞 ${c.tel} | 📍 ${c.direccion}</div>
+          <div class="actions">
+            <button onclick="agregarDestinatario('to', '${c.email}', '${c.nombre}')">+ Para</button>
+            <button class="cc" onclick="agregarDestinatario('cc', '${c.email}', '${c.nombre}')">+ CC</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function agregarDestinatario(campo, email, nombre) {
+      const item = Office.context.mailbox.item;
+      const destinatario = [{ displayName: nombre, emailAddress: email }];
+      if (campo === "to") {
+        item.to.addAsync(destinatario);
+      } else {
+        item.cc.addAsync(destinatario);
+      }
+    }
+  </script>
+</body>
+</html>
